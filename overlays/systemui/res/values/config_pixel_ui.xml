@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pixel-like SystemUI/AOD defaults (overlay). Keep stable/vanilla. -->
+<resources>
+    <!-- Prefer the modern combined/dual shade behavior supported by the base -->
+    <bool name="config_enableLockScreenWallpaper">true</bool>
+
+    <!-- AOD / ambient indications -->
+    <bool name="doze_display_state_supported">true</bool>
+    <bool name="doze_suspend_display_state_supported">true</bool>
+</resources>

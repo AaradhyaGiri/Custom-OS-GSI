@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Split notification shade: notifications and quick settings separated.
+  On AOSP/EvoX A14 this enables the split shade layout (notably landscape/large screens).
+  This matches the request "controls one side, notifications other side" in split-shade mode.
+
+  Note: forcing phone-portrait split like HyperOS Control Center may require a small
+  SystemUI config/flag tweak depending on the tree. See patches/README-split-shade.md.
+-->
+<resources>
+    <bool name="config_use_split_notification_shade">true</bool>
+    <bool name="config_skinnyNotifsInLandscape">false</bool>
+</resources>

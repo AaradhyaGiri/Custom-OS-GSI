@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Extra animation-related resource tweaks.
+  Some values may be ignored depending on tree; safe as overlay.
+-->
+<resources>
+    <!-- Slightly faster notification shade / recents motion feel -->
+    <integer name="config_dialogDefaultDur">180</integer>
+    <integer name="config_dialogShortDur">120</integer>
+</resources>

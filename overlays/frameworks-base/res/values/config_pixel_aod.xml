@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Pixel-like / AOD-friendly defaults (overlay).
+  These are safe, generic flags. Device/vendor support still required for true AOD.
+  Keep vanilla (no GApps). Tuned for stability.
+-->
+<resources>
+    <!-- Enable doze/AOD capabilities when hardware supports them -->
+    <bool name="config_dozeAlwaysOnDisplayAvailable">true</bool>
+    <bool name="config_dozeAlwaysOnEnabled">true</bool>
+    <bool name="config_dozePulsePickup">true</bool>
+    <bool name="config_allowAutoRotation">true</bool>
+
+    <!-- Smoother/pixel-ish UI feel -->
+    <bool name="config_enableAutoPowerModes">true</bool>
+
+    <!-- Show battery/percent style friendly defaults (framework side) -->
+    <bool name="config_showNavigationBar">true</bool>
+
+    <!-- Rounded corners hint (cosmetic; safe defaults) -->
+    <dimen name="rounded_corner_radius">28dp</dimen>
+    <dimen name="rounded_corner_radius_top">28dp</dimen>
+    <dimen name="rounded_corner_radius_bottom">28dp</dimen>
+</resources>

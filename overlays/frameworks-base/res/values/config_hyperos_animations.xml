@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  HyperOS-inspired animation tuning (APPROXIMATE, not 1:1).
+  Goal: responsive, smooth, slightly springy feel while staying stable.
+  Implemented via framework config/animation scale defaults and durations.
+-->
+<resources>
+    <!-- Global animation/window/transition scales (user can still change) -->
+    <item name="config_appTransitionAnimationDurationScaleDefault" format="float" type="dimen">0.85</item>
+
+    <!-- Shorter but smooth default durations -->
+    <integer name="config_shortAnimTime">120</integer>
+    <integer name="config_mediumAnimTime">180</integer>
+    <integer name="config_longAnimTime">320</integer>
+
+    <!-- Activity transition durations -->
+    <integer name="config_activityShortDur">120</integer>
+    <integer name="config_activityDefaultDur">180</integer>
+
+    <!-- Fade/tooltip timings for a snappy feel -->
+    <integer name="config_tooltipAnimTime">120</integer>
+
+    <!-- Enable smoother transition animations -->
+    <bool name="config_windowEnableCircularEmulatorDisplayOverlay">false</bool>
+</resources>

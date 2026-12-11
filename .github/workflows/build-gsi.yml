@@ -1,0 +1,90 @@
+name: Build EvoX A14 a64 GSI
+
+on:
+  workflow_dispatch:
+    inputs:
+      arch:
+        description: "Arch (a64=arm32-binder64 lighter, arm64, arm)"
+        required: true
+        default: "a64"
+        type: choice
+        options: [a64, arm64, arm]
+      partition:
+        description: "Partition style (ab for most modern devices, a for A-only)"
+        required: true
+        default: "ab"
+        type: choice
+        options: [ab, a]
+      variant:
+        description: "Variant"
+        required: true
+        default: "vanilla"
+        type: choice
+        options: [vanilla, gapps]
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    env:
+      WORKDIR: ${{ github.workspace }}/src
+    steps:
+      - name: Checkout this project
+        uses: actions/checkout@v4
+
+      - name: Maximize build space
+        uses: easimon/maximize-build-space@master
+        with:
+          root-reserve-mb: 8192
+          swap-size-mb: 8192
+          remove-dotnet: "true"
+          remove-android: "true"
+          remove-haskell: "true"
+          remove-codeql: "true"
+          remove-docker-images: "true"
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            bc bison build-essential ccache curl flex g++-multilib gcc-multilib git git-lfs gnupg gperf \
+            imagemagick lib32ncurses5-dev lib32readline-dev lib32z1-dev liblz4-tool libncurses5 \
+            libsdl1.2-dev libssl-dev libxml2 libxml2-utils lzop pngcrush rsync schedtool \
+            squashfs-tools xsltproc zip zlib1g-dev python3 python-is-python3 repo openjdk-17-jdk
+          git lfs install --skip-repo || true
+          git config --global user.email "builder@example.com"
+          git config --global user.name "GSI Builder"
+
+      - name: Init & sync source (Evolution X A14 / UDC)
+        run: |
+          mkdir -p "$WORKDIR"
+          cd "$WORKDIR"
+          repo init --depth=1 -u https://github.com/Evolution-X/manifest -b udc
+          git clone https://github.com/mytja/treble_manifest.git -b evo-udc .repo/local_manifests
+          repo sync -c --force-sync --no-clone-bundle --no-tags -j4
+          repo forall -c 'git lfs install && git lfs pull && git lfs checkout' || true
+
+      - name: Apply patches and customizations
+        run: |
+          chmod +x scripts/apply-customizations.sh
+          WORKDIR="$WORKDIR" ./scripts/apply-customizations.sh
+
+      - name: Build
+        run: |
+          chmod +x scripts/build.sh
+          WORKDIR="$WORKDIR" ./scripts/build.sh "${{ inputs.arch }}" "${{ inputs.variant }}" "${{ inputs.partition }}"
+
+      - name: Compress image
+        run: |
+          IMG=$(find "$WORKDIR/out/target/product" -type f -name system.img | head -n1)
+          if [ -z "$IMG" ]; then echo "system.img not found"; find "$WORKDIR/out/target/product" -maxdepth 3 -type f || true; exit 1; fi
+          xz -T0 -9 -v "$IMG"
+          echo "IMG_XZ=${IMG}.xz" >> $GITHUB_ENV
+          echo "IMG_NAME=$(basename ${IMG}.xz)" >> $GITHUB_ENV
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: evox-a14-${{ inputs.arch }}-${{ inputs.partition }}-${{ inputs.variant }}
+          path: ${{ env.IMG_XZ }}
+          retention-days: 7
