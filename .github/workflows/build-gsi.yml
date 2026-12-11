@@ -27,21 +27,11 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 360
     env:
-      WORKDIR: ${{ github.workspace }}/src
+      WORKDIR: /mnt/build/src
+      CCACHE_DIR: /mnt/build/ccache
     steps:
       - name: Checkout this project
         uses: actions/checkout@v4
-
-      - name: Maximize build space
-        uses: easimon/maximize-build-space@master
-        with:
-          root-reserve-mb: 8192
-          swap-size-mb: 8192
-          remove-dotnet: "true"
-          remove-android: "true"
-          remove-haskell: "true"
-          remove-codeql: "true"
-          remove-docker-images: "true"
 
       - name: Install dependencies
         run: |
@@ -54,6 +44,24 @@ jobs:
           git lfs install --skip-repo || true
           git config --global user.email "builder@example.com"
           git config --global user.name "GSI Builder"
+
+      - name: Maximize build space
+        uses: easimon/maximize-build-space@master
+        with:
+          build-mount-path: /mnt/build
+          root-reserve-mb: 4096
+          swap-size-mb: 8192
+          remove-dotnet: "true"
+          remove-android: "true"
+          remove-haskell: "true"
+          remove-codeql: "true"
+          remove-docker-images: "true"
+
+      - name: Prepare build volume
+        run: |
+          sudo mkdir -p "$WORKDIR" "$CCACHE_DIR"
+          sudo chown -R "$USER:$USER" /mnt/build
+          df -h / /mnt/build
 
       - name: Init & sync source (Evolution X A14 / UDC)
         run: |
@@ -78,7 +86,7 @@ jobs:
         run: |
           IMG=$(find "$WORKDIR/out/target/product" -type f -name system.img | head -n1)
           if [ -z "$IMG" ]; then echo "system.img not found"; find "$WORKDIR/out/target/product" -maxdepth 3 -type f || true; exit 1; fi
-          xz -T0 -9 -v "$IMG"
+          xz -T0 -6 -v "$IMG"
           echo "IMG_XZ=${IMG}.xz" >> $GITHUB_ENV
           echo "IMG_NAME=$(basename ${IMG}.xz)" >> $GITHUB_ENV
 
